@@ -100,7 +100,7 @@ export function metricUnit(metric: Metric): string {
 }
 
 /** 指标取值区间（用于边界约束与 Mock 漂移） */
-export function metricRange(metric: Metric): [number, number] {
+export function metricRange(metric: Metric): number[] {
   switch (metric) {
     case Metric.Temperature:
       return [0, 50];

@@ -126,7 +126,7 @@ struct RuleEditPage {
       Row({ space: 16 }) {
         Column({ space: 6 }) {
           this.formLabel('条件');
-          Select(this.operatorOptions.map((op: CompareOp) => ({ value: op })))
+          Select(this.operatorOptions.map((op: CompareOp) => ({ value: String(op) })))
             .selected(this.operatorOptions.indexOf(this.operator))
             .onSelect((index: number) => {
               this.operator = this.operatorOptions[index];

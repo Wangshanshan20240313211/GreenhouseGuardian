@@ -66,6 +66,9 @@ export class RuleEngine {
       if (!target) {
         continue;
       }
+      if (!target.auto) {
+        continue;
+      }
       if (!RuleEngine.isSatisfied(env, rule)) {
         continue;
       }
