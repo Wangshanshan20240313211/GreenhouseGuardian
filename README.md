@@ -79,5 +79,5 @@ GreenhouseGuardian/
 | 姓名 | 王珊珊 |
 | 学号 | 20240313211 |
 | 班级 | 24 物联 2 班 |
-| GitHub 账号 | 【提交后补充】 |
-| 仓库地址 | 【推送后补充】 |
+| GitHub 账号 | Wangshanshan20240313211 |
+| 仓库地址 | https://github.com/Wangshanshan20240313211/GreenhouseGuardian |
