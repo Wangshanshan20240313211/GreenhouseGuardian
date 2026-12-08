@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "智能温室场景规则编排与交互仿真模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "智控温室主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "智控温室"
+    },
+    {
+      "name": "tab_overview",
+      "value": "总览"
+    },
+    {
+      "name": "tab_device",
+      "value": "设备"
+    },
+    {
+      "name": "tab_rule",
+      "value": "规则"
+    },
+    {
+      "name": "tab_history",
+      "value": "记录"
+    }
+  ]
+}

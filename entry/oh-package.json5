@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "智控温室主模块：环境总览、设备控制、规则编排与运行记录",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {}
+}

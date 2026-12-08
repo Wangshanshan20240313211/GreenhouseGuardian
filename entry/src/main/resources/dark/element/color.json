@@ -1,0 +1,32 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#000000"
+    },
+    {
+      "name": "primary_green",
+      "value": "#66BB6A"
+    },
+    {
+      "name": "primary_green_light",
+      "value": "#1E3320"
+    },
+    {
+      "name": "text_main",
+      "value": "#E8F0E8"
+    },
+    {
+      "name": "text_sub",
+      "value": "#9AA59A"
+    },
+    {
+      "name": "warn",
+      "value": "#FF8A65"
+    },
+    {
+      "name": "card_bg",
+      "value": "#1B241B"
+    }
+  ]
+}
