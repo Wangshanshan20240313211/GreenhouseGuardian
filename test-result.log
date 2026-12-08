@@ -1,0 +1,8 @@
+PASS normal_temperature_over_threshold_triggers_fan
+PASS normal_low_humidity_triggers_humidifier
+PASS boundary_equal_threshold_does_not_trigger
+PASS boundary_equal_lower_threshold_does_not_trigger
+PASS abnormal_target_device_missing_no_trigger
+PASS abnormal_disabled_rule_no_trigger
+
+总计 6 通过，0 失败

@@ -34,12 +34,14 @@ struct RuleEditPage {
   @State threshold: number = 30;
   @State targetDeviceId: string = '';
   @State action: SwitchAction = SwitchAction.TurnOn;
-  @State enabled: boolean = true;
+  @State ruleEnabled: boolean = true;
   @State devices: Device[] = [];
 
   aboutToAppear(): void {
     const store = GreenhouseStore.getInstance();
-    this.devices = store.getSnapshot().devices.map((d: Device) => ({ ...d }));
+    this.devices = store.getSnapshot().devices.map((d: Device): Device => {
+      return { id: d.id, name: d.name, type: d.type, on: d.on, auto: d.auto, desc: d.desc };
+    });
     if (this.devices.length > 0 && this.targetDeviceId === '') {
       this.targetDeviceId = this.devices[0].id;
     }
@@ -56,7 +58,7 @@ struct RuleEditPage {
         this.threshold = rule.threshold;
         this.targetDeviceId = rule.targetDeviceId;
         this.action = rule.action;
-        this.enabled = rule.enabled;
+        this.ruleEnabled = rule.enabled;
       }
     }
   }
@@ -78,7 +80,7 @@ struct RuleEditPage {
       threshold: Math.round(this.threshold),
       targetDeviceId: this.targetDeviceId,
       action: this.action,
-      enabled: this.enabled
+      enabled: this.ruleEnabled
     };
     GreenhouseController.upsertRule(store.getSnapshot(), rule);
     store.persist();
@@ -105,8 +107,7 @@ struct RuleEditPage {
 
       Column({ space: 6 }) {
         this.formLabel('规则名称');
-        TextInput({ text: this.name })
-          .placeholder('例如：高温通风')
+        TextInput({ text: this.name, placeholder: '例如：高温通风' })
           .onChange((value: string) => {
             this.name = value;
           });
@@ -115,7 +116,7 @@ struct RuleEditPage {
 
       Column({ space: 6 }) {
         this.formLabel('触发指标');
-        Select(this.metricOptions.map((m: Metric) => ({ value: metricLabel(m) })))
+        Select(this.metricOptions.map((m: Metric): SelectOption => ({ value: metricLabel(m) })))
           .selected(this.metricOptions.indexOf(this.metric))
           .onSelect((index: number) => {
             this.metric = this.metricOptions[index];
@@ -126,7 +127,7 @@ struct RuleEditPage {
       Row({ space: 16 }) {
         Column({ space: 6 }) {
           this.formLabel('条件');
-          Select(this.operatorOptions.map((op: CompareOp) => ({ value: String(op) })))
+          Select(this.operatorOptions.map((op: CompareOp): SelectOption => ({ value: String(op) })))
             .selected(this.operatorOptions.indexOf(this.operator))
             .onSelect((index: number) => {
               this.operator = this.operatorOptions[index];
@@ -136,7 +137,7 @@ struct RuleEditPage {
 
         Column({ space: 6 }) {
           this.formLabel('动作');
-          Select(this.actionOptions.map((a: SwitchAction) => ({
+          Select(this.actionOptions.map((a: SwitchAction): SelectOption => ({
             value: a === SwitchAction.TurnOn ? '开启' : '关闭'
           })))
             .selected(this.actionOptions.indexOf(this.action))
@@ -170,7 +171,7 @@ struct RuleEditPage {
 
       Column({ space: 6 }) {
         this.formLabel('目标设备');
-        Select(this.devices.map((d: Device) => ({ value: d.name })))
+        Select(this.devices.map((d: Device): SelectOption => ({ value: d.name })))
           .selected(this.devices.findIndex((d: Device) => d.id === this.targetDeviceId))
           .onSelect((index: number) => {
             this.targetDeviceId = this.devices[index].id;
@@ -182,9 +183,9 @@ struct RuleEditPage {
         Text('启用该规则')
           .fontSize(13)
           .fontColor($r('app.color.text_main'));
-        Switch({ checked: this.enabled })
-          .onChange((isChecked: boolean) => {
-            this.enabled = isChecked;
+        Toggle({ type: ToggleType.Switch, isOn: this.ruleEnabled })
+          .onChange((isOn: boolean) => {
+            this.ruleEnabled = isOn;
           });
       }
       .width('100%')

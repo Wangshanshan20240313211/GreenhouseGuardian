@@ -52,19 +52,21 @@ GreenhouseGuardian/
 
 ## 五、运行截图
 
-> 截图在 DevEco 模拟器 / 真机运行后补充至 `images/` 目录。
+> 截图均在 DevEco 模拟器（HarmonyOS 5.0.5，API 17）上实机运行截取。
 
 | 总览页 | 设备页 |
 | --- | --- |
-| `images/overview.png` | `images/device.png` |
+| ![总览页](images/overview.png) | ![设备页](images/device.png) |
 
 | 规则页 | 规则编辑页 |
 | --- | --- |
-| `images/rule.png` | `images/rule-edit.png` |
+| ![规则页](images/rule.png) | ![规则编辑页](images/rule-edit.png) |
 
-## 六、运行录屏
+| 运行记录页 | 退出重启后数据恢复 |
+| --- | --- |
+| ![运行记录页](images/log.png) | ![数据恢复](images/restart.png) |
 
-> 实际操作录屏见仓库 `images/demo.mp4`，展示：环境指标查看 → 手动控制设备 → 新增 / 启用规则 → 自动联动触发 → 退出重启后数据恢复。
+操作流程：环境指标查看 → 设备页手动控制风机 → 规则页查看 / 编辑联动规则 → 记录页查看操作日志 → 完全退出应用后重新进入，环境、设备、规则与历史记录均保持退出前状态。
 
 ## 七、数据持久化说明
 

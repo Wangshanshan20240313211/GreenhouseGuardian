@@ -27,7 +27,7 @@ struct Index {
   @State devices: Device[] = [];
   @State rules: Rule[] = [];
   @State logs: LogEntry[] = [];
-  @State tabIndex: number = 0;
+  @State currentTab: number = 0;
   private timer: number | undefined = undefined;
 
   aboutToAppear(): void {
@@ -52,10 +52,25 @@ struct Index {
   /** 从仓库复制最新快照到页面状态，驱动界面刷新 */
   private refreshState(): void {
     const snap = GreenhouseStore.getInstance().getSnapshot();
-    this.env = { ...snap.env };
-    this.devices = snap.devices.map((d: Device) => ({ ...d }));
-    this.rules = snap.rules.map((r: Rule) => ({ ...r }));
-    this.logs = snap.logs.map((l: LogEntry) => ({ ...l }));
+    const env: EnvState = {
+      temperature: snap.env.temperature,
+      humidity: snap.env.humidity,
+      illumination: snap.env.illumination,
+      soilMoisture: snap.env.soilMoisture
+    };
+    this.env = env;
+    this.devices = snap.devices.map((d: Device): Device => {
+      return { id: d.id, name: d.name, type: d.type, on: d.on, auto: d.auto, desc: d.desc };
+    });
+    this.rules = snap.rules.map((r: Rule): Rule => {
+      return {
+        id: r.id, name: r.name, metric: r.metric, operator: r.operator,
+        threshold: r.threshold, targetDeviceId: r.targetDeviceId, action: r.action, enabled: r.enabled
+      };
+    });
+    this.logs = snap.logs.map((l: LogEntry): LogEntry => {
+      return { time: l.time, message: l.message };
+    });
   }
 
   private persistAndRefresh(): void {
@@ -144,7 +159,7 @@ struct Index {
         .fontColor($r('app.color.text_main'))
         .layoutWeight(1);
     }
-    .padding({ vertical: 6 });
+    .padding({ top: 6, bottom: 6 });
   }
 
   build() {
@@ -165,7 +180,7 @@ struct Index {
       .width('100%')
       .padding({ left: 16, right: 16, top: 12, bottom: 4 });
 
-      Tabs({ index: this.tabIndex }) {
+      Tabs({ index: this.currentTab }) {
         // 总览
         TabContent() {
           Scroll() {
@@ -224,7 +239,7 @@ struct Index {
                         .fontColor($r('app.color.text_main'))
                         .layoutWeight(1);
                     }
-                    .padding({ vertical: 6 });
+                    .padding({ top: 6, bottom: 6 });
                   }, (entry: LogEntry) => entry.time + entry.message);
                 }
               }
@@ -250,6 +265,8 @@ struct Index {
               };
             }, (device: Device) => device.id);
           }
+          .width('100%')
+          .height('100%')
           .padding(16)
           .scrollBar(BarState.Off);
         }
@@ -279,6 +296,8 @@ struct Index {
                 };
               }, (rule: Rule) => rule.id);
             }
+            .width('100%')
+            .height('100%')
             .layoutWeight(1)
             .scrollBar(BarState.Off);
           }
@@ -302,6 +321,8 @@ struct Index {
               };
             }, (entry: LogEntry) => entry.time + entry.message);
           }
+          .width('100%')
+          .height('100%')
           .padding(16)
           .scrollBar(BarState.Off);
         }

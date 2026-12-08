@@ -29,18 +29,18 @@ export struct DeviceCard {
       .alignItems(HorizontalAlign.Start);
 
       Column({ space: 8 }) {
-        Switch({ checked: this.device.on })
-          .onChange((isChecked: boolean) => {
-            this.onToggle(this.device.id, isChecked);
+        Toggle({ type: ToggleType.Switch, isOn: this.device.on })
+          .onChange((isOn: boolean) => {
+            this.onToggle(this.device.id, isOn);
           });
         Row({ space: 6 }) {
           Text('自动')
             .fontSize(12)
             .fontColor($r('app.color.text_sub'));
-          Switch({ checked: this.device.auto })
-            .scale({ width: 0.8, height: 0.8 })
-            .onChange((isChecked: boolean) => {
-              this.onAutoChange(this.device.id, isChecked);
+          Toggle({ type: ToggleType.Switch, isOn: this.device.auto })
+            .scale({ x: 0.8, y: 0.8 })
+            .onChange((isOn: boolean) => {
+              this.onAutoChange(this.device.id, isOn);
             });
         };
       }

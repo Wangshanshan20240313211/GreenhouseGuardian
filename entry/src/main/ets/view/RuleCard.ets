@@ -39,9 +39,9 @@ export struct RuleCard {
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start);
-        Switch({ checked: this.rule.enabled })
-          .onChange((isChecked: boolean) => {
-            this.onToggleEnable(this.rule.id, isChecked);
+        Toggle({ type: ToggleType.Switch, isOn: this.rule.enabled })
+          .onChange((isOn: boolean) => {
+            this.onToggleEnable(this.rule.id, isOn);
           });
       }
       Row({ space: 10 }) {
