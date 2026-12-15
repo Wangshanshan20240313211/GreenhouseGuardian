@@ -4,7 +4,7 @@
  */
 import { router } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { vibrator } from '@kit.SensorService';
+import { vibrator } from '@kit.SensorServiceKit';
 import {
   Device,
   EnvState,
