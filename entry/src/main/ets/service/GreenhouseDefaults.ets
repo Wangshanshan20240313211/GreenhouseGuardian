@@ -13,11 +13,12 @@ import {
 
 export class GreenhouseDefaults {
   static defaultEnv(): EnvState {
+    // 植物适宜的初始环境：温度约 26℃、空气湿度约 60%、光照约 5000lux、土壤湿度约 55%
     return {
-      temperature: 28,
-      humidity: 55,
-      illumination: 4000,
-      soilMoisture: 45
+      temperature: 26,
+      humidity: 60,
+      illumination: 5000,
+      soilMoisture: 55
     };
   }
 

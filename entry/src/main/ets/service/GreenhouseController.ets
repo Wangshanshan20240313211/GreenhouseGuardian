@@ -41,7 +41,8 @@ export class GreenhouseController {
   }
 
   /**
-   * 越限报警评估：温度过高（>35℃）、湿度过大（>80%）、土壤缺水（<20%）。
+   * 越限报警评估：温度过高（>35℃）、湿度过大（>80%）、
+   * 土壤缺水（<20%）、土壤过湿积水（>85%）。
    * 返回当前触发的报警描述列表，纯逻辑，可独立测试。
    */
   static evaluateAlarms(env: EnvState): string[] {
@@ -54,6 +55,9 @@ export class GreenhouseController {
     }
     if (env.soilMoisture < 20) {
       alarms.push(`土壤缺水（${Math.round(env.soilMoisture)}% < 20%），请及时浇水`);
+    }
+    if (env.soilMoisture > 85) {
+      alarms.push(`土壤过湿（${Math.round(env.soilMoisture)}% > 85%），注意通风降湿、防止积水烂根`);
     }
     return alarms;
   }
@@ -82,10 +86,18 @@ export class GreenhouseController {
       illumination: env.illumination,
       soilMoisture: env.soilMoisture
     };
-    next.temperature += (random() - 0.5) * 1.2;
-    next.humidity += (random() - 0.5) * 1.6;
-    next.illumination += (random() - 0.5) * 240;
-    next.soilMoisture += (random() - 0.5) * 1.2;
+    next.temperature += (random() - 0.5) * 1.0;
+    next.humidity += (random() - 0.5) * 1.2;
+    next.illumination += (random() - 0.5) * 200;
+    next.soilMoisture += (random() - 0.5) * 1.0;
+
+    // 均值回复：未被设备干预时，环境向植物适宜的舒适基准缓慢拉回，
+    // 避免随机游走长期发散到极端区间，保证初始状态始终适宜作物生长。
+    const pull = (v: number, base: number, rate: number): number => v + (base - v) * rate;
+    next.temperature = pull(next.temperature, 26, 0.05);
+    next.humidity = pull(next.humidity, 60, 0.05);
+    next.illumination = pull(next.illumination, 5000, 0.04);
+    next.soilMoisture = pull(next.soilMoisture, 55, 0.05);
 
     for (const device of devices) {
       if (!device.on) {

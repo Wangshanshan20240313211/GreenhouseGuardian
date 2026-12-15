@@ -17,6 +17,7 @@ import {
 import { GreenhouseController } from '../service/GreenhouseController';
 import { GreenhouseDefaults } from '../service/GreenhouseDefaults';
 import { GreenhouseStore } from '../service/GreenhouseStore';
+import { Beeper } from '../service/Beeper';
 import { EnvGauge } from '../view/EnvGauge';
 import { DeviceCard } from '../view/DeviceCard';
 import { RuleCard } from '../view/RuleCard';
@@ -88,8 +89,10 @@ struct Index {
     this.alarms = next;
   }
 
-  /** 蜂鸣提醒：调用振动器短促震动，失败时静默忽略 */
+  /** 蜂鸣提醒：优先播放合成提示音，音频不可用时回退短促震动，失败静默 */
   private beep(): void {
+    Beeper.playBeep().catch(() => {
+    });
     try {
       vibrator.startVibration(
         { type: 'time', duration: 300 },
@@ -141,7 +144,7 @@ struct Index {
       case Metric.Humidity:
         return this.env.humidity > 80;
       case Metric.SoilMoisture:
-        return this.env.soilMoisture < 20;
+        return this.env.soilMoisture < 20 || this.env.soilMoisture > 85;
       default:
         return false;
     }
