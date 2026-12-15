@@ -27,6 +27,10 @@
     {
       "name": "tab_history",
       "value": "记录"
+    },
+    {
+      "name": "perm_vibrate",
+      "value": "越限报警时通过震动进行蜂鸣提醒"
     }
   ]
 }

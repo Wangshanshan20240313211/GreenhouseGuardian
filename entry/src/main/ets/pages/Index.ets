@@ -4,6 +4,7 @@
  */
 import { router } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { vibrator } from '@kit.SensorService';
 import {
   Device,
   EnvState,
@@ -28,7 +29,10 @@ struct Index {
   @State rules: Rule[] = [];
   @State logs: LogEntry[] = [];
   @State currentTab: number = 0;
+  @State alarms: string[] = [];
+  @State soundOn: boolean = true;
   private timer: number | undefined = undefined;
+  private lastAlarmCount: number = 0;
 
   aboutToAppear(): void {
     const store = GreenhouseStore.getInstance();
@@ -69,8 +73,31 @@ struct Index {
       };
     });
     this.logs = snap.logs.map((l: LogEntry): LogEntry => {
-      return { time: l.time, message: l.message };
+      return { id: l.id, time: l.time, message: l.message };
     });
+    this.refreshAlarms();
+  }
+
+  /** 重新评估越限报警；新增报警时按开关触发蜂鸣（震动）提醒 */
+  private refreshAlarms(): void {
+    const next = GreenhouseController.evaluateAlarms(this.env);
+    if (this.soundOn && next.length > this.lastAlarmCount) {
+      this.beep();
+    }
+    this.lastAlarmCount = next.length;
+    this.alarms = next;
+  }
+
+  /** 蜂鸣提醒：调用振动器短促震动，失败时静默忽略 */
+  private beep(): void {
+    try {
+      vibrator.startVibration(
+        { type: 'time', duration: 300 },
+        { id: 0, usage: 'physicalFeedback' }
+      ).catch(() => {
+      });
+    } catch (err) {
+    }
   }
 
   private persistAndRefresh(): void {
@@ -103,6 +130,47 @@ struct Index {
 
   private handleDeleteRule(id: string): void {
     GreenhouseController.removeRule(GreenhouseStore.getInstance().getSnapshot(), id);
+    this.persistAndRefresh();
+  }
+
+  /** 判断某指标当前是否触发越限报警 */
+  private alarmFor(metric: Metric): boolean {
+    switch (metric) {
+      case Metric.Temperature:
+        return this.env.temperature > 35;
+      case Metric.Humidity:
+        return this.env.humidity > 80;
+      case Metric.SoilMoisture:
+        return this.env.soilMoisture < 20;
+      default:
+        return false;
+    }
+  }
+
+  private handleDeleteLog(logId: string): void {
+    GreenhouseController.removeLog(GreenhouseStore.getInstance().getSnapshot(), logId);
+    this.persistAndRefresh();
+  }
+
+  private confirmClearLogs(): void {
+    AlertDialog.show({
+      message: '确定清空全部运行记录吗？此操作不可恢复。',
+      primaryButton: {
+        value: '清空',
+        action: () => {
+          this.handleClearLogs();
+        }
+      },
+      secondaryButton: {
+        value: '取消',
+        action: () => {
+        }
+      }
+    });
+  }
+
+  private handleClearLogs(): void {
+    GreenhouseController.clearLogs(GreenhouseStore.getInstance().getSnapshot());
     this.persistAndRefresh();
   }
 
@@ -158,7 +226,16 @@ struct Index {
         .fontSize(12)
         .fontColor($r('app.color.text_main'))
         .layoutWeight(1);
+      Button('删除')
+        .fontSize(11)
+        .height(26)
+        .fontColor($r('app.color.warn'))
+        .backgroundColor(Color.Transparent)
+        .onClick(() => {
+          this.handleDeleteLog(entry.id);
+        });
     }
+    .width('100%')
     .padding({ top: 6, bottom: 6 });
   }
 
@@ -180,6 +257,37 @@ struct Index {
       .width('100%')
       .padding({ left: 16, right: 16, top: 12, bottom: 4 });
 
+      // 越限报警横幅：列出当前报警项，蜂鸣提醒可开关
+      if (this.alarms.length > 0) {
+        Column({ space: 6 }) {
+          Row({ space: 8 }) {
+            Text('越限报警')
+              .fontSize(14)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.alarm'));
+            Blank();
+            Text('蜂鸣提醒')
+              .fontSize(12)
+              .fontColor($r('app.color.text_sub'));
+            Toggle({ type: ToggleType.Switch, isOn: this.soundOn })
+              .onChange((isOn: boolean) => {
+                this.soundOn = isOn;
+              });
+          }
+          .width('100%');
+          ForEach(this.alarms, (alarm: string) => {
+            Text(`· ${alarm}`)
+              .fontSize(12)
+              .fontColor($r('app.color.alarm'));
+          }, (alarm: string) => alarm);
+        }
+        .width('100%')
+        .padding(12)
+        .margin({ left: 16, right: 16 })
+        .backgroundColor($r('app.color.alarm_bg'))
+        .borderRadius(12);
+      }
+
       Tabs({ index: this.currentTab }) {
         // 总览
         TabContent() {
@@ -190,13 +298,15 @@ struct Index {
                   label: metricLabel(Metric.Temperature),
                   value: Math.round(this.env.temperature),
                   unit: metricUnit(Metric.Temperature),
-                  warn: this.isWarn(Metric.Temperature)
+                  warn: this.isWarn(Metric.Temperature),
+                  alarm: this.alarmFor(Metric.Temperature)
                 });
                 EnvGauge({
                   label: metricLabel(Metric.Humidity),
                   value: Math.round(this.env.humidity),
                   unit: metricUnit(Metric.Humidity),
-                  warn: this.isWarn(Metric.Humidity)
+                  warn: this.isWarn(Metric.Humidity),
+                  alarm: this.alarmFor(Metric.Humidity)
                 });
               }
               Row({ space: 10 }) {
@@ -210,7 +320,8 @@ struct Index {
                   label: metricLabel(Metric.SoilMoisture),
                   value: Math.round(this.env.soilMoisture),
                   unit: metricUnit(Metric.SoilMoisture),
-                  warn: this.isWarn(Metric.SoilMoisture)
+                  warn: this.isWarn(Metric.SoilMoisture),
+                  alarm: this.alarmFor(Metric.SoilMoisture)
                 });
               }
               Button('推进一次环境变化')
@@ -307,24 +418,43 @@ struct Index {
 
         // 记录
         TabContent() {
-          List({ space: 8 }) {
-            if (this.logs.length === 0) {
-              ListItem() {
-                Text('暂无运行记录')
+          Column({ space: 8 }) {
+            Row() {
+              Blank();
+              if (this.logs.length > 0) {
+                Button('清空全部')
                   .fontSize(12)
-                  .fontColor($r('app.color.text_sub'));
-              };
+                  .height(28)
+                  .fontColor($r('app.color.alarm'))
+                  .backgroundColor(Color.Transparent)
+                  .onClick(() => {
+                    this.confirmClearLogs();
+                  });
+              }
             }
-            ForEach(this.logs, (entry: LogEntry) => {
-              ListItem() {
-                this.logEntry(entry);
-              };
-            }, (entry: LogEntry) => entry.time + entry.message);
+            .width('100%')
+            .justifyContent(FlexAlign.End);
+            List({ space: 8 }) {
+              if (this.logs.length === 0) {
+                ListItem() {
+                  Text('暂无运行记录')
+                    .fontSize(12)
+                    .fontColor($r('app.color.text_sub'));
+                };
+              }
+              ForEach(this.logs, (entry: LogEntry) => {
+                ListItem() {
+                  this.logEntry(entry);
+                };
+              }, (entry: LogEntry) => entry.id);
+            }
+            .layoutWeight(1)
+            .width('100%')
+            .scrollBar(BarState.Off);
           }
           .width('100%')
           .height('100%')
-          .padding(16)
-          .scrollBar(BarState.Off);
+          .padding(16);
         }
         .tabBar(this.tabItem('记录'));
       }

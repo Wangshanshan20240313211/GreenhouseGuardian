@@ -55,6 +55,7 @@ export interface Rule {
 
 /** 运行日志条目 */
 export interface LogEntry {
+  id: string;
   time: string;
   message: string;
 }

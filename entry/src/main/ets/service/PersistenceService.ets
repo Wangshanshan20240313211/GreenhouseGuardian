@@ -5,7 +5,7 @@
  */
 import { preferences } from '@kit.ArkData';
 import { Context } from '@kit.AbilityKit';
-import { Snapshot } from '../model/GreenhouseModel';
+import { LogEntry, Snapshot } from '../model/GreenhouseModel';
 import { GreenhouseDefaults } from './GreenhouseDefaults';
 
 const STORE_NAME = 'greenhouse_prefs';
@@ -49,6 +49,13 @@ export class PersistenceService {
     if (!Array.isArray(snapshot.logs)) {
       snapshot.logs = [];
     }
+    snapshot.logs = snapshot.logs.map((l: LogEntry, i: number): LogEntry => {
+      return {
+        id: l.id ? l.id : `log_legacy_${i}`,
+        time: l.time ? l.time : '',
+        message: l.message ? l.message : ''
+      };
+    });
     return snapshot;
   }
 }

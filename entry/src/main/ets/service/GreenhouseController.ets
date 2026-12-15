@@ -29,11 +29,46 @@ export class GreenhouseController {
 
   /** 追加一条运行日志，超出上限时丢弃最早记录 */
   static pushLog(snap: Snapshot, message: string): void {
-    const entry: LogEntry = { time: GreenhouseController.nowTime(), message: message };
+    const entry: LogEntry = {
+      id: `log_${Date.now()}_${snap.logs.length}`,
+      time: GreenhouseController.nowTime(),
+      message: message
+    };
     snap.logs.push(entry);
     while (snap.logs.length > MAX_LOGS) {
       snap.logs.shift();
     }
+  }
+
+  /**
+   * 越限报警评估：温度过高（>35℃）、湿度过大（>80%）、土壤缺水（<20%）。
+   * 返回当前触发的报警描述列表，纯逻辑，可独立测试。
+   */
+  static evaluateAlarms(env: EnvState): string[] {
+    const alarms: string[] = [];
+    if (env.temperature > 35) {
+      alarms.push(`温度过高（${Math.round(env.temperature)}℃ > 35℃），请及时通风降温`);
+    }
+    if (env.humidity > 80) {
+      alarms.push(`湿度过大（${Math.round(env.humidity)}% > 80%），注意通风排湿`);
+    }
+    if (env.soilMoisture < 20) {
+      alarms.push(`土壤缺水（${Math.round(env.soilMoisture)}% < 20%），请及时浇水`);
+    }
+    return alarms;
+  }
+
+  /** 删除指定日志条目 */
+  static removeLog(snap: Snapshot, logId: string): void {
+    const index = snap.logs.findIndex((l: LogEntry) => l.id === logId);
+    if (index >= 0) {
+      snap.logs.splice(index, 1);
+    }
+  }
+
+  /** 清空全部运行日志 */
+  static clearLogs(snap: Snapshot): void {
+    snap.logs = [];
   }
 
   /**

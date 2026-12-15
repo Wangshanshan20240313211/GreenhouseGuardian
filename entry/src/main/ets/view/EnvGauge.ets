@@ -7,6 +7,7 @@ export struct EnvGauge {
   @Prop value: number;
   @Prop unit: string;
   @Prop warn: boolean;
+  @Prop alarm: boolean = false;
 
   build() {
     Column({ space: 6 }) {
@@ -16,7 +17,7 @@ export struct EnvGauge {
       Text(`${this.value}${this.unit}`)
         .fontSize(22)
         .fontWeight(FontWeight.Bold)
-        .fontColor(this.warn ? $r('app.color.warn') : $r('app.color.text_main'));
+        .fontColor(this.alarm ? $r('app.color.alarm') : (this.warn ? $r('app.color.warn') : $r('app.color.text_main')));
     }
     .layoutWeight(1)
     .padding(12)

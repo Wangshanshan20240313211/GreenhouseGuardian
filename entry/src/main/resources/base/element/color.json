@@ -25,6 +25,14 @@
       "value": "#E65100"
     },
     {
+      "name": "alarm",
+      "value": "#D32F2F"
+    },
+    {
+      "name": "alarm_bg",
+      "value": "#FDECEA"
+    },
+    {
       "name": "card_bg",
       "value": "#FFFFFF"
     }
